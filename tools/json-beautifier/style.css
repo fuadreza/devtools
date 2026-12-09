@@ -1,3 +1,9 @@
+/* Full-width layout so the editor panels use the whole viewport. */
+
+:root {
+  --container: none;
+}
+
 /* Action bar: Beautify sits centered above the two panels. */
 
 .action-bar {
