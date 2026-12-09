@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON Beautifier · DevTools</title>
+  <meta name="description" content="Format, validate and explore JSON with a collapsible tree view. Runs in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161b22'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='14' font-weight='700' text-anchor='middle' fill='%2358a6ff'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+  <script src="../../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../../"><span class="brand-mark">&lt;/&gt;</span>devtools</a>
+      <div class="header-actions">
+        <label for="theme-select">Theme</label>
+        <select id="theme-select" class="select" data-theme-select></select>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <a class="breadcrumb" href="../../">&larr; All tools</a>
+      <h1>JSON Beautifier</h1>
+      <p>Paste JSON on the left, beautify it into a collapsible tree on the right.</p>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-side action-left">
+        <label for="indent">Indent</label>
+        <select id="indent" class="select">
+          <option value="2">2 spaces</option>
+          <option value="4">4 spaces</option>
+          <option value="tab">Tab</option>
+        </select>
+      </div>
+      <button id="beautify" class="btn btn-primary" type="button">Beautify</button>
+      <div class="action-side action-right">
+        <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>
+      </div>
+    </div>
+
+    <div class="panels">
+      <section class="panel" aria-labelledby="input-title">
+        <div class="panel-head">
+          <h2 id="input-title">Original JSON</h2>
+          <div class="panel-actions">
+            <button id="auto-format" class="btn btn-sm" type="button" aria-pressed="false"
+              title="Format the original JSON in place on paste and blur">Auto format</button>
+            <button id="sample" class="btn btn-sm btn-ghost" type="button">Sample</button>
+            <button id="clear" class="btn btn-sm btn-ghost" type="button">Clear</button>
+          </div>
+        </div>
+        <textarea id="input" class="panel-body editor" spellcheck="false" autocomplete="off"
+          autocapitalize="off" placeholder='{"paste": "your JSON here"}' aria-labelledby="input-title"></textarea>
+        <div class="panel-foot" id="input-status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="output-title">
+        <div class="panel-head">
+          <h2 id="output-title">Beautified JSON</h2>
+          <div class="panel-actions">
+            <button id="expand-all" class="btn btn-sm btn-ghost" type="button" disabled>Expand all</button>
+            <button id="collapse-all" class="btn btn-sm btn-ghost" type="button" disabled>Collapse all</button>
+            <button id="copy" class="btn btn-sm" type="button" disabled>Copy</button>
+          </div>
+        </div>
+        <div id="output" class="panel-body tree" tabindex="0" aria-labelledby="output-title">
+          <div class="empty">Beautified JSON appears here.</div>
+        </div>
+        <div class="panel-foot" id="output-status" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">No data leaves your browser.</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

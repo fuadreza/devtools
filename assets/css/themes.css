@@ -1,0 +1,42 @@
+/*
+ * Theme tokens.
+ * Every theme is a [data-theme="<id>"] block that defines the same set of variables.
+ * To add a theme: copy the dark block, change the values, and register the id in assets/js/theme.js.
+ */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0d1117;
+  --bg-glow: rgba(88, 166, 255, 0.08);
+  --surface: #161b22;
+  --surface-2: #1c2330;
+  --surface-hover: #222a36;
+  --border: #2a313c;
+  --border-strong: #3d4654;
+
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --text-faint: #6e7681;
+
+  --accent: #58a6ff;
+  --accent-hover: #79b8ff;
+  --accent-contrast: #0b1220;
+  --accent-soft: rgba(88, 166, 255, 0.14);
+
+  --success: #3fb950;
+  --danger: #f85149;
+  --danger-soft: rgba(248, 81, 73, 0.12);
+
+  --focus-ring: 0 0 0 3px rgba(88, 166, 255, 0.35);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+
+  /* JSON syntax colors */
+  --json-key: #d2a8ff;
+  --json-string: #a5d6ff;
+  --json-number: #ffa657;
+  --json-boolean: #ff7b72;
+  --json-null: #8b949e;
+  --json-punct: #8b949e;
+  --json-guide: #2a313c;
+}
