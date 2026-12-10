@@ -7,6 +7,7 @@ Small developer tools that run entirely in the browser. Plain HTML, CSS and Java
 | Tool | Path |
 | --- | --- |
 | JSON Beautifier | `tools/json-beautifier/` |
+| JSON Diff | `tools/json-diff/` |
 
 ## Run locally
 
@@ -36,6 +37,7 @@ assets/css/base.css           Shared layout and components
 assets/js/theme.js            Theme registry and switcher
 assets/js/tools.js            Tool registry used by the homepage
 tools/json-beautifier/        JSON Beautifier page, styles and script
+tools/json-diff/              JSON Diff page, styles and script
 ```
 
 ## Add a tool

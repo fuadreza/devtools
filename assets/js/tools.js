@@ -12,4 +12,12 @@ window.DEVTOOLS_TOOLS = [
     path: "tools/json-beautifier/",
     tags: ["json", "format", "validate"],
   },
+  {
+    id: "json-diff",
+    name: "JSON Diff",
+    description: "Compare two JSON documents side by side and list the fields that differ.",
+    icon: "±",
+    path: "tools/json-diff/",
+    tags: ["json", "diff", "compare"],
+  },
 ];

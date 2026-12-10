@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON Diff · DevTools</title>
+  <meta name="description" content="Compare two JSON documents and list the fields whose values differ. Runs in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161b22'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='14' font-weight='700' text-anchor='middle' fill='%2358a6ff'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+  <script src="../../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../../"><span class="brand-mark">&lt;/&gt;</span>devtools</a>
+      <div class="header-actions">
+        <label for="theme-select">Theme</label>
+        <select id="theme-select" class="select" data-theme-select></select>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <a class="breadcrumb" href="../../">&larr; All tools</a>
+      <h1>JSON Diff</h1>
+      <p>Paste JSON on both sides, compare them to see the fields with different values.</p>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-side action-left" id="summary" role="status" aria-live="polite"></div>
+      <button id="toggle" class="btn btn-primary" type="button">Compare</button>
+      <div class="action-side action-right">
+        <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>
+      </div>
+    </div>
+
+    <div class="panels" id="panels">
+      <section class="panel" aria-labelledby="left-title">
+        <div class="panel-head">
+          <h2 id="left-title">Left JSON</h2>
+          <div class="panel-actions" data-edit-only>
+            <button id="sample" class="btn btn-sm btn-ghost" type="button">Sample</button>
+            <button id="swap" class="btn btn-sm btn-ghost" type="button">Swap</button>
+            <button id="clear-left" class="btn btn-sm btn-ghost" type="button">Clear</button>
+          </div>
+        </div>
+        <textarea id="left" class="panel-body editor" spellcheck="false" autocomplete="off"
+          autocapitalize="off" placeholder='{"paste": "left JSON here"}' aria-labelledby="left-title"></textarea>
+        <div id="left-diff" class="panel-body diff" tabindex="0" aria-labelledby="left-title" hidden></div>
+        <div class="panel-foot" id="left-status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="right-title">
+        <div class="panel-head">
+          <h2 id="right-title">Right JSON</h2>
+          <div class="panel-actions" data-edit-only>
+            <button id="clear-right" class="btn btn-sm btn-ghost" type="button">Clear</button>
+          </div>
+        </div>
+        <textarea id="right" class="panel-body editor" spellcheck="false" autocomplete="off"
+          autocapitalize="off" placeholder='{"paste": "right JSON here"}' aria-labelledby="right-title"></textarea>
+        <div id="right-diff" class="panel-body diff" tabindex="0" aria-labelledby="right-title" hidden></div>
+        <div class="panel-foot" id="right-status" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">No data leaves your browser.</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
