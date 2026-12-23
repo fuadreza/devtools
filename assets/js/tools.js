@@ -15,7 +15,7 @@ window.DEVTOOLS_TOOLS = [
   {
     id: "json-diff",
     name: "JSON Diff",
-    description: "Compare two JSON documents side by side and list the fields that differ.",
+    description: "Compare two JSON documents side by side with the differing fields highlighted.",
     icon: "±",
     path: "tools/json-diff/",
     tags: ["json", "diff", "compare"],

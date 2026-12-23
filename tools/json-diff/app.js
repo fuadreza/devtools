@@ -118,41 +118,135 @@
     return node;
   }
 
-  function renderValue(value) {
-    if (value === null) return el("span", "jt-null", "null");
+  // A line is { depth, tokens: [[className, text], ...] }; tokens become spans on render.
+  function keyTokens(key) {
+    return typeof key === "string" ? [["jt-key", JSON.stringify(key)], ["jt-p", ": "]] : [];
+  }
+
+  function scalarToken(value) {
+    if (value === null) return ["jt-null", "null"];
     switch (typeof value) {
-      case "string": return el("span", "jt-string", JSON.stringify(value));
-      case "number": return el("span", "jt-number", String(value));
-      case "boolean": return el("span", "jt-boolean", String(value));
-      default: return el("span", "jt-p", JSON.stringify(value, null, 2));
+      case "string": return ["jt-string", JSON.stringify(value)];
+      case "number": return ["jt-number", String(value)];
+      case "boolean": return ["jt-boolean", String(value)];
+      default: return ["jt-p", String(value)];
     }
   }
 
-  function renderRow(change, side) {
-    var present = side === "left" ? change.kind !== "added" : change.kind !== "removed";
-    var kindClass = change.kind === "changed" ? "is-changed" : present ? "is-present" : "is-missing";
-
-    var row = el("div", "diff-row " + kindClass);
-    row.append(el("div", "diff-path", change.path));
-
-    var value = el("pre", "diff-value");
-    if (present) value.append(renderValue(change[side]));
-    else value.append(el("span", "diff-missing", "missing"));
-    row.append(value);
-    return row;
+  function isContainer(value) {
+    return Array.isArray(value) || isObject(value);
   }
 
-  // Rows on both sides hold different values, so equalize heights to keep them aligned.
-  function alignRows() {
-    var a = leftDiff.querySelectorAll(".diff-row");
-    var b = rightDiff.querySelectorAll(".diff-row");
-    for (var i = 0; i < a.length; i++) {
-      a[i].style.minHeight = b[i].style.minHeight = "";
+  function size(value) {
+    return Array.isArray(value) ? value.length : Object.keys(value).length;
+  }
+
+  function withComma(tokens, comma) {
+    return comma ? tokens.concat([["jt-p", ","]]) : tokens;
+  }
+
+  // Formats one value as pretty-printed lines (2-space indent, like JSON.stringify).
+  function valueLines(value, depth, key, comma, out) {
+    if (isContainer(value)) {
+      var arr = Array.isArray(value);
+      var keys = arr ? null : Object.keys(value);
+      var n = arr ? value.length : keys.length;
+      var open = arr ? "[" : "{";
+      var close = arr ? "]" : "}";
+      if (n === 0) {
+        out.push({ depth: depth, tokens: withComma(keyTokens(key).concat([["jt-p", open + close]]), comma) });
+        return out;
+      }
+      out.push({ depth: depth, tokens: keyTokens(key).concat([["jt-p", open]]) });
+      for (var i = 0; i < n; i++) {
+        valueLines(arr ? value[i] : value[keys[i]], depth + 1, arr ? i : keys[i], i < n - 1, out);
+      }
+      out.push({ depth: depth, tokens: withComma([["jt-p", close]], comma) });
+      return out;
     }
-    for (var j = 0; j < a.length; j++) {
-      var h = Math.max(a[j].offsetHeight, b[j].offsetHeight) + "px";
-      a[j].style.minHeight = b[j].style.minHeight = h;
+    out.push({ depth: depth, tokens: withComma(keyTokens(key).concat([scalarToken(value)]), comma) });
+    return out;
+  }
+
+  function oneSided(lines, side, rows) {
+    lines.forEach(function (line) {
+      rows.push(side === "left" ? { left: line, right: null, changed: true } : { left: null, right: line, changed: true });
+    });
+  }
+
+  // Builds aligned row pairs for both sides. A field present on only one side gets
+  // blank filler lines on the other, so matching fields always sit on the same row.
+  function pairLines(a, b, depth, key, commaA, commaB, rows) {
+    var bothObj = isObject(a) && isObject(b);
+    var bothArr = Array.isArray(a) && Array.isArray(b);
+
+    if ((bothObj || bothArr) && (size(a) > 0 || size(b) > 0)) {
+      var open = bothArr ? "[" : "{";
+      var close = bothArr ? "]" : "}";
+      rows.push({
+        left: { depth: depth, tokens: keyTokens(key).concat([["jt-p", open]]) },
+        right: { depth: depth, tokens: keyTokens(key).concat([["jt-p", open]]) },
+        changed: false,
+      });
+
+      if (bothArr) {
+        var len = Math.max(a.length, b.length);
+        for (var i = 0; i < len; i++) {
+          var ca = i < a.length - 1;
+          var cb = i < b.length - 1;
+          if (i < a.length && i < b.length) pairLines(a[i], b[i], depth + 1, i, ca, cb, rows);
+          else if (i < a.length) oneSided(valueLines(a[i], depth + 1, i, ca, []), "left", rows);
+          else oneSided(valueLines(b[i], depth + 1, i, cb, []), "right", rows);
+        }
+      } else {
+        var keysA = Object.keys(a);
+        var keysB = Object.keys(b);
+        var keys = keysA.concat(keysB.filter(function (k) { return !hasOwn.call(a, k); }));
+        keys.forEach(function (k) {
+          var inA = hasOwn.call(a, k);
+          var inB = hasOwn.call(b, k);
+          var ca = inA && keysA.indexOf(k) < keysA.length - 1;
+          var cb = inB && keysB.indexOf(k) < keysB.length - 1;
+          if (inA && inB) pairLines(a[k], b[k], depth + 1, k, ca, cb, rows);
+          else if (inA) oneSided(valueLines(a[k], depth + 1, k, ca, []), "left", rows);
+          else oneSided(valueLines(b[k], depth + 1, k, cb, []), "right", rows);
+        });
+      }
+
+      rows.push({
+        left: { depth: depth, tokens: withComma([["jt-p", close]], commaA) },
+        right: { depth: depth, tokens: withComma([["jt-p", close]], commaB) },
+        changed: false,
+      });
+      return rows;
     }
+
+    // Scalars, empty containers, or a type mismatch: show each side whole.
+    var la = valueLines(a, depth, key, commaA, []);
+    var lb = valueLines(b, depth, key, commaB, []);
+    var changed = diff(a, b, "$", []).length > 0;
+    for (var j = 0; j < Math.max(la.length, lb.length); j++) {
+      rows.push({ left: la[j] || null, right: lb[j] || null, changed: changed });
+    }
+    return rows;
+  }
+
+  function renderSide(rows, side) {
+    var view = el("div", "code-view");
+    var number = 0;
+    rows.forEach(function (row) {
+      var line = row[side];
+      var node = el("div", "line" + (row.changed ? " is-changed" : "") + (line ? "" : " is-filler"));
+      node.append(el("span", "ln", line ? String(++number) : ""));
+      var code = el("span", "code");
+      if (line) {
+        code.append("  ".repeat(line.depth));
+        line.tokens.forEach(function (t) { code.append(el("span", t[0], t[1])); });
+      }
+      node.append(code);
+      view.append(node);
+    });
+    return view;
   }
 
   /* ---------- Status ---------- */
@@ -203,21 +297,20 @@
     var counts = { changed: 0, added: 0, removed: 0 };
     changes.forEach(function (c) { counts[c.kind]++; });
 
+    var rows = pairLines(a.value, b.value, 0, null, false, false, []);
+    leftDiff.replaceChildren(renderSide(rows, "left"));
+    rightDiff.replaceChildren(renderSide(rows, "right"));
+
     if (changes.length === 0) {
-      var same = "No differences. Both JSON values are equal.";
-      leftDiff.replaceChildren(el("div", "empty", same));
-      rightDiff.replaceChildren(el("div", "empty", same));
       setStatus(summary, "Identical", "ok");
     } else {
-      leftDiff.replaceChildren.apply(leftDiff, changes.map(function (c) { return renderRow(c, "left"); }));
-      rightDiff.replaceChildren.apply(rightDiff, changes.map(function (c) { return renderRow(c, "right"); }));
       setStatus(summary, plural(changes.length, "difference") + " · " +
         counts.changed + " changed, " + counts.removed + " only left, " + counts.added + " only right");
     }
 
     setMode(true);
-    alignRows();
     leftDiff.scrollTop = rightDiff.scrollTop = 0;
+    leftDiff.scrollLeft = rightDiff.scrollLeft = 0;
   }
 
   function edit() {
@@ -277,22 +370,19 @@
     });
   });
 
-  // Keep both diff panels scrolled together so matching rows stay side by side.
+  // Keep both diff panels scrolled together so matching lines stay side by side.
   var syncing = false;
   function syncScroll(from, to) {
     from.addEventListener("scroll", function () {
       if (syncing) { syncing = false; return; }
-      if (to.scrollTop === from.scrollTop) return;
+      if (to.scrollTop === from.scrollTop && to.scrollLeft === from.scrollLeft) return;
       syncing = true;
       to.scrollTop = from.scrollTop;
+      to.scrollLeft = from.scrollLeft;
     });
   }
   syncScroll(leftDiff, rightDiff);
   syncScroll(rightDiff, leftDiff);
-
-  window.addEventListener("resize", function () {
-    if (comparing) alignRows();
-  });
 
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {

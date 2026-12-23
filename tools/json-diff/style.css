@@ -127,51 +127,56 @@
   box-shadow: inset 0 0 0 2px var(--accent-soft);
 }
 
-.empty {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  color: var(--text-faint);
-  font-family: var(--font-sans);
-  text-align: center;
+/* Diff view: both sides render formatted JSON on aligned lines; differing lines are yellow. */
+
+:root {
+  --diff-highlight: rgba(234, 179, 8, 0.24);
+  --diff-highlight-edge: rgba(234, 179, 8, 0.85);
 }
 
-/* Diff rows. Each side renders the same rows in the same order; heights are synced in JS. */
+.diff {
+  padding: 10px 0;
+}
 
-.diff-row {
+.code-view {
+  width: max-content;
+  min-width: 100%;
+}
+
+.line {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 8px;
-  padding: 8px 10px 8px 12px;
-  border-left: 3px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--surface-2);
+  min-height: 1.6em;
+  white-space: pre;
+  border-left: 3px solid transparent;
 }
 
-.diff-row.is-changed { border-left-color: var(--json-number); }
-.diff-row.is-missing { border-left-color: var(--danger); }
-.diff-row.is-present { border-left-color: var(--success); }
-
-.diff-path {
-  color: var(--json-key);
-  font-size: 12px;
-  word-break: break-all;
+.line.is-changed {
+  background: var(--diff-highlight);
+  border-left-color: var(--diff-highlight-edge);
 }
 
-.diff-value {
-  margin: 0;
-  font: inherit;
-  white-space: pre-wrap;
-  word-break: break-word;
+.line.is-filler {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--diff-highlight) 0 6px,
+    transparent 6px 12px
+  );
 }
 
-.diff-missing {
+.ln {
+  flex: none;
+  width: 3.5em;
+  padding-right: 12px;
   color: var(--text-faint);
-  font-style: italic;
-  font-family: var(--font-sans);
+  text-align: right;
+  user-select: none;
 }
 
+.code {
+  padding-right: 16px;
+}
+
+.jt-key { color: var(--json-key); }
 .jt-string { color: var(--json-string); }
 .jt-number { color: var(--json-number); }
 .jt-boolean { color: var(--json-boolean); }
