@@ -20,4 +20,12 @@ window.DEVTOOLS_TOOLS = [
     path: "tools/json-diff/",
     tags: ["json", "diff", "compare"],
   },
+  {
+    id: "markdown-viewer",
+    name: "Markdown Viewer",
+    description: "Write Markdown and preview it side by side, with tables and Mermaid diagrams.",
+    icon: "M↓",
+    path: "tools/markdown-viewer/",
+    tags: ["markdown", "preview", "mermaid"],
+  },
 ];

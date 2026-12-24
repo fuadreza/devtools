@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markdown Viewer · DevTools</title>
+  <meta name="description" content="Write Markdown on the left and see it rendered on the right, with tables and Mermaid diagrams. Runs in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161b22'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='14' font-weight='700' text-anchor='middle' fill='%2358a6ff'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+  <script src="../../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/css/themes.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../../"><span class="brand-mark">&lt;/&gt;</span>devtools</a>
+      <div class="header-actions">
+        <label for="theme-select">Theme</label>
+        <select id="theme-select" class="select" data-theme-select></select>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <a class="breadcrumb" href="../../">&larr; All tools</a>
+      <h1>Markdown Viewer</h1>
+      <p>Write or paste Markdown on the left. The preview on the right updates as you type, including tables and Mermaid diagrams.</p>
+    </div>
+
+    <div class="panels">
+      <section class="panel" aria-labelledby="source-title">
+        <div class="panel-head">
+          <h2 id="source-title">Markdown</h2>
+          <div class="panel-actions">
+            <button id="sample" class="btn btn-sm btn-ghost" type="button">Sample</button>
+            <button id="copy" class="btn btn-sm btn-ghost" type="button">Copy</button>
+            <button id="clear" class="btn btn-sm btn-ghost" type="button">Clear</button>
+          </div>
+        </div>
+        <textarea id="source" class="panel-body editor" spellcheck="false" autocomplete="off"
+          autocapitalize="off" placeholder="# Paste Markdown here" aria-labelledby="source-title"></textarea>
+        <div class="panel-foot" id="source-status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="preview-title">
+        <div class="panel-head">
+          <h2 id="preview-title">Preview</h2>
+          <div class="panel-actions">
+            <button id="copy-html" class="btn btn-sm btn-ghost" type="button">Copy HTML</button>
+          </div>
+        </div>
+        <div id="preview" class="panel-body markdown-body" tabindex="0" aria-labelledby="preview-title"></div>
+        <div class="panel-foot" id="preview-status" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">No data leaves your browser.</div>
+  </footer>
+
+  <script src="vendor/marked.umd.js"></script>
+  <script src="vendor/purify.min.js"></script>
+  <script src="vendor/mermaid.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
