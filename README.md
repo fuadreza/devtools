@@ -1,6 +1,6 @@
 # devtools
 
-Small developer tools that run entirely in the browser. Plain HTML, CSS and JavaScript: no build step, no dependencies, no network calls.
+Small developer tools that run entirely in the browser. Plain HTML, CSS and JavaScript: no build step, no network calls. Third-party libraries are vendored next to the tool that uses them.
 
 ## Tools
 
@@ -8,6 +8,7 @@ Small developer tools that run entirely in the browser. Plain HTML, CSS and Java
 | --- | --- |
 | JSON Beautifier | `tools/json-beautifier/` |
 | JSON Diff | `tools/json-diff/` |
+| Markdown Viewer | `tools/markdown-viewer/` |
 
 ## Run locally
 
@@ -38,6 +39,8 @@ assets/js/theme.js            Theme registry and switcher
 assets/js/tools.js            Tool registry used by the homepage
 tools/json-beautifier/        JSON Beautifier page, styles and script
 tools/json-diff/              JSON Diff page, styles and script
+tools/markdown-viewer/        Markdown Viewer page, styles and script
+tools/markdown-viewer/vendor/ Vendored marked, DOMPurify and Mermaid builds
 ```
 
 ## Add a tool
